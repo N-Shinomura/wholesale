@@ -19,7 +19,8 @@ Independent of `fishery`; do not link the two unless asked.
   column except n_stalls and blocks (company fields repeat by design).
 - `scripts/plot_block_map.py` → `block_map.png` — floor map with every stall
   at its real position, coloured by 業会 (3 hues + grey その他), shop names on
-  runs of ≥ 6 stalls.
+  runs of ≥ 6 stalls. Shops in `purchases.csv` (by shop_code) get a dark
+  outline + ★ on all their stalls; rerun after adding purchases.
 - `purchases.csv` — tracked in git. One row per purchase: date,
   buyer, shop_name, stall_no, shop_code, block, groups, item, origin, qty,
   unit, weight_kg, unit_price_yen, price_per (kg / 杯 / パック …),

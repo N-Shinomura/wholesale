@@ -10,6 +10,8 @@ Consecutive stalls of the same shop merge into one bar. Colour = the shop's
 first-listed 業会: the three largest get hues, the rest fold into grey
 "その他" (a map puts every colour next to every other, which only three hues
 survive for colour-blind readers). Runs of >= LABEL_MIN stalls are named.
+Shops in purchases.csv (matched by shop_code) get a dark outline, a star and
+their name at any width, on all their stalls: receipts rarely give the stall.
 Empty outlined slots = no 仲卸 stall listed there.
 """
 import csv
@@ -18,6 +20,7 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
 from matplotlib.patches import Patch, Rectangle
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -78,6 +81,9 @@ def main():
     stalls = list(csv.DictReader(open(ROOT / "stalls.csv", encoding="utf-8-sig")))
     at = {(r["row"], int(r["slot"])): r for r in stalls}
 
+    with open(ROOT / "purchases.csv", encoding="utf-8-sig") as f:
+        bought = {p["shop_code"] for p in csv.DictReader(f)} - {"", "?"}
+
     fig, ax = plt.subplots(figsize=(20, 11.5), facecolor=SURFACE)
     ax.set_facecolor(SURFACE)
 
@@ -105,7 +111,20 @@ def main():
             if group in HATCHED:
                 ax.add_patch(Rectangle((x0 + 0.1, y + 0.1), n * SLOT_W - 0.2, ROW_H - 0.2,
                                        fill=False, ec=HATCHED[group], lw=0, hatch="///"))
-            if n >= LABEL_MIN:
+            is_bought = r["shop_code"] in bought
+            if is_bought:
+                ax.add_patch(Rectangle((x0 + 0.12, y + 0.12), n * SLOT_W - 0.24, ROW_H - 0.24,
+                                       fill=False, ec=TEXT, lw=2.2, zorder=3))
+                ax.text(x0 + n * SLOT_W / 2, y + ROW_H - 0.35, "★", color=TEXT,
+                        fontsize=8, ha="center", va="top", zorder=4)
+            if is_bought and n < LABEL_MIN:           # narrow run: wrap the name to fit
+                per_line = max(1, n - 1)          # 2 stalls: written vertically
+                name = r["shop_name"]
+                ax.text(x0 + n * SLOT_W / 2, y + ROW_H / 2 - 0.65,
+                        "\n".join(name[i:i + per_line] for i in range(0, len(name), per_line)),
+                        color=ink_on(colour), fontsize=6.6 if n > 2 else 5.1, fontweight="bold",
+                        ha="center", va="center", linespacing=1.0, zorder=4)
+            elif n >= LABEL_MIN:
                 name = r["shop_name"]
                 ax.text(x0 + n * SLOT_W / 2, y + ROW_H / 2, name, color=ink_on(colour),
                         fontsize=8.6 if len(name) * 1.35 <= n else 6.9, fontweight="bold",
@@ -120,14 +139,18 @@ def main():
     for k in range(1, 9):                             # aisle names along the top
         ax.text(slot_x(COL_FIRST[k]) - AISLE / 2, top + 0.6, f"第{k}\n通路", fontsize=7.5,
                 color=MUTED, ha="center", va="bottom", linespacing=0.95)
-    for c in range(9):                                # block column numbers along the bottom
+    for c in range(9):                                # slot range (last two digits of the stall number) along the bottom
         x, w = col_span(c)
-        ax.text(x + w / 2, -0.8, f"{c + 1}", fontsize=13, fontweight="bold", color=TEXT_2,
+        last = COL_FIRST[c + 1] - 1 if c < 8 else N_SLOTS
+        ax.text(x + w / 2, -0.8, f"{COL_FIRST[c] % 100:02d}~{last % 100:02d}", fontsize=13, fontweight="bold", color=TEXT_2,
                 ha="center", va="top")
 
     handles = [Patch(fc=c, ec=HATCHED.get(g, c), hatch="///" if g in HATCHED else None,
                      lw=0, label=g) for g, c in GROUP_COLOR.items()]
     handles += [Patch(fc=OTHER[1], label=f"{OTHER[0]}（海老・無所属・北洋・合物・塩干・煉・淡水魚・佃和・伊勢海老）")]
+    ax.add_artist(ax.legend(
+        handles=[Line2D([], [], marker="$★$", ls="", ms=13, color=TEXT, label="購入した店")],
+        loc="lower right", bbox_to_anchor=(1, 1.0), frameon=False, fontsize=16.5, labelcolor=TEXT))
     ax.legend(handles=handles, loc="upper left", bbox_to_anchor=(0, -0.045), ncol=4,
               frameon=False, fontsize=16.5, labelcolor=TEXT)
     ax.set_title(f"豊洲 水産仲卸売場 店舗配置図（{AS_OF}現在）", fontsize=16, color=TEXT,
