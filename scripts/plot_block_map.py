@@ -139,10 +139,10 @@ def main():
     for k in range(1, 9):                             # aisle names along the top
         ax.text(slot_x(COL_FIRST[k]) - AISLE / 2, top + 0.6, f"第{k}\n通路", fontsize=7.5,
                 color=MUTED, ha="center", va="bottom", linespacing=0.95)
-    for c in range(9):                                # slot range (last two digits of the stall number) along the bottom
+    for c in range(9):                                # slot range (last three digits of the stall number) along the bottom
         x, w = col_span(c)
         last = COL_FIRST[c + 1] - 1 if c < 8 else N_SLOTS
-        ax.text(x + w / 2, -0.8, f"{COL_FIRST[c] % 100:02d}~{last % 100:02d}", fontsize=13, fontweight="bold", color=TEXT_2,
+        ax.text(x + w / 2, -0.8, f"{COL_FIRST[c]:03d}~{last:03d}", fontsize=13, fontweight="bold", color=TEXT_2,
                 ha="center", va="top")
 
     handles = [Patch(fc=c, ec=HATCHED.get(g, c), hatch="///" if g in HATCHED else None,
