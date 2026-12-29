@@ -21,6 +21,10 @@ Independent of `fishery`; do not link the two unless asked.
   at its real position, coloured by 業会 (3 hues + grey その他), shop names on
   runs of ≥ 6 stalls. Shops in `purchases.csv` (by shop_code) get a dark
   outline + ★ on all their stalls; rerun after adding purchases.
+- `scripts/build_shop_map.py` → `shop_map.html` — tappable map of all shops:
+  website, Google image search, phone, purchase history. Own photos go in
+  `photos/<shop_code>.jpg` / `photos/aisle_<k>.jpg`; internet photos are linked,
+  not copied. Rerun after adding purchases.
 - `purchases.csv` — tracked in git. One row per purchase: date,
   buyer, shop_name, stall_no, shop_code, block, groups, item, origin, qty,
   unit, weight_kg, unit_price_yen, price_per (kg / 杯 / パック …),
